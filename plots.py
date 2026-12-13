@@ -24,9 +24,18 @@ def plot_solution(output, problem, exact, x, solutions):
         for i, (method, (y, _)) in enumerate(solutions.items()):
             label, color, marker = STYLES[method]
             # Разносим маркеры по узлам, сохраняя исходные значения
-            ax.plot(x, y[:, j], color=color, label=label, marker=marker, fillstyle="none",
-                    markevery=1 if zoom else (2*i+1, 7), linestyle="--", linewidth=1.2)
-        ax.set(xlim=(0, right), xlabel="x", ylabel=f"$y_{j+1}$", title=f"Компонента $y_{j+1}(x)$")
+            ax.plot(
+                x,
+                y[:, j],
+                color=color,
+                label=label,
+                marker=marker,
+                fillstyle="none",
+                markevery=1 if zoom else (2 * i + 1, 7),
+                linestyle="--",
+                linewidth=1.2,
+            )
+        ax.set(xlim=(0, right), xlabel="x", ylabel=f"$y_{j + 1}$", title=f"Компонента $y_{j + 1}(x)$")
         ax.grid(alpha=0.25)
 
     ax = fig.add_subplot(grid[1, :])
@@ -55,4 +64,19 @@ def plot_convergence(output, problem, grids, maxima):
     ax.grid(alpha=0.3)
     ax.legend(frameon=False)
     fig.savefig(output / f"{problem}_convergence.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_cost(output, problem, costs):
+    # Одна точка соответствует одной сетке, обе оси логарифмические
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for method, values in costs.items():
+        name, color, marker = STYLES[method]
+        ms, errors = zip(*values)
+        ax.loglog(ms, errors, color=color, marker=marker, label=name)
+    ax.set(xlabel="Медиана времени решения, мс", ylabel="Максимальная ошибка по сетке")
+    ax.grid(which="major", alpha=0.3)
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(output / f"{problem}_cost.png", dpi=210)
     plt.close(fig)
